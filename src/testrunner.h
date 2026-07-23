@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdint.h>
+#include <stdbool.h>
 #ifdef _WIN32
 # include <Windows.h>
 # define fileno _fileno
@@ -287,6 +288,12 @@ void _expect_dbl(double left, double right,
 void _expect_str(const char *left, const char *right,
                    enum _ExpectOp op,
                    const char *file, int line);
+void _expect_ptr(void* left, void* right,
+                   enum _ExpectOp op,
+                   const char *file, int line);
+void _expect_bool(bool left, bool right,
+                   enum _ExpectOp op,
+                   const char *file, int line);
 void _expect_exit(int exit_code, const char *file, int line);
 
 void _expect_squelsh();
@@ -305,7 +312,9 @@ void _expect_unsquelsh();
             double: _expect_dbl, \
             float: _expect_dbl, \
             const char*: _expect_str, \
-            char*: _expect_str \
+            char*: _expect_str, \
+            void*: _expect_ptr, \
+            bool: _expect_bool \
         )
 
 // expect almost left == right
@@ -338,5 +347,11 @@ void _expect_unsquelsh();
 
 #define expectExit(exit_code) \
     _expect_exit(exit_code, __FILE__, __LINE__)
+
+#define expectTrue(vlu) \
+    _expectByType((vlu))((vlu), true, _expect_op_EQ, __FILE__, __LINE__)
+
+#define expectFalse(vlu) \
+    _expectByType((vlu))((vlu), false, _expect_op_EQ, __FILE__, __LINE__)
 
 #endif // TESTRUNNER_H

@@ -658,7 +658,96 @@ void _expect_str(const char *left, const char *right,
         exit(EXIT_FAILURE);
     }
 
+
+    char lbuf[30] = {0},
+         rbuf[30] = {0};
+    size_t llen = strnlen(left, 26),
+           rlen = strnlen(right, 26);
+
+    memcpy(lbuf, left, llen);
+    memcpy(rbuf, right, rlen);
+    if (llen == 26) memcpy(&lbuf[26], "...", 4);
+    if (rlen == 26) memcpy(&rbuf[26], "...", 4);
+
     _expect_res(left, right, success, op, file, line);
+}
+
+void _expect_ptr(void* left, void* right,
+                   enum _ExpectOp op,
+                   const char *file, int line)
+{
+    int success = 0;
+
+    switch (op) {
+    case _expect_op_EQ:
+        success = left == right;
+        break;
+    case _expect_op_NE:
+        success = left != right;
+        break;
+    case _expect_op_LT:
+        success = left < right;
+        break;
+    case _expect_op_GT:
+        success = left > right;
+        break;
+    case _expect_op_LTE:
+        success = left <= right;
+        break;
+    case _expect_op_GTE:
+        success = left >= right;
+        break;
+    default:
+        fprintf(errbuf, "Unrecognized operator in expect: %d\n", op);
+        exit(EXIT_FAILURE);
+    }
+
+    char lbuf[30] = {0},
+         rbuf[30] = {0};
+
+    sprintf(lbuf, "%p", left);
+    sprintf(rbuf, "%p", right);
+
+    _expect_res(lbuf, rbuf, success, op, file, line);
+}
+
+void _expect_bool(bool left, bool right,
+                   enum _ExpectOp op,
+                   const char *file, int line)
+{
+    int success = 0;
+
+    switch (op) {
+    case _expect_op_EQ:
+        success = left == right;
+        break;
+    case _expect_op_NE:
+        success = left != right;
+        break;
+    case _expect_op_LT:
+        success = !left && right;
+        break;
+    case _expect_op_GT:
+        success = left && !right;
+        break;
+    case _expect_op_LTE:
+        success = right;
+        break;
+    case _expect_op_GTE:
+        success = left;
+        break;
+    default:
+        fprintf(errbuf, "Unrecognized operator in expect: %d\n", op);
+        exit(EXIT_FAILURE);
+    }
+
+    char lbuf[30] = {0},
+         rbuf[30] = {0};
+
+    sprintf(lbuf, "%s", left ? "true" : "false");
+    sprintf(rbuf, "%s", right ? "true" : "false");
+
+    _expect_res(lbuf, rbuf, success, op, file, line);
 }
 
 void _expect_squelsh()
