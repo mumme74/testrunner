@@ -19,6 +19,9 @@
 #define MAX_TEST_SUITES 1000
 #define MAX_TEST_FUNCS  20000
 
+#define _TEST_CONCAT_(a, b) a##b
+#define _TEST_CONCAT(a, b) _TEST_CONCAT_(a, b)
+
 // run initializer code, execute before main
 // snippet from https://gist.github.com/tenmyo/dde01e838cdaf14c8353fbad03ab9bc8
 #ifdef __cplusplus
@@ -228,13 +231,13 @@ void test_run_exitable_code(TestFnType fn);
     }
 
 #define TEST(suite, fn, description) \
-    static void fn(); \
+    static void _TEST_CONCAT(suite,fn)(); \
     static TestFn testFN##fn; \
     INITIALIZER_FN(init_##fn) { \
-        test_fn_init(&(testFN##fn), fn, #fn, description); \
+        test_fn_init(&(testFN##fn), _TEST_CONCAT(suite,fn), #fn, description); \
         test_suite_register_test(&(suite), &testFN##fn); \
     } \
-    static void fn()
+    static void _TEST_CONCAT(suite,fn)()
 
 #define TEST_SETUP_FN(suite) \
     static void setUp_##suite(); \
