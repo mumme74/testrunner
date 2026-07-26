@@ -632,6 +632,10 @@ void _expect_str(const char *left, const char *right,
         success = op == _expect_op_NE ? 1 : 0;
         _expect_res(left, right, success, op, file, line);
         return;
+    } else if (!left && !right) {
+        success = op == _expect_op_EQ ? 1 : 0;
+        _expect_res("NULL", "NULL", true, op, file, line);
+        return;
     }
 
     switch (op) {
